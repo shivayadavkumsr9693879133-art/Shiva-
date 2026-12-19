@@ -2,101 +2,66 @@
 
 **One AI. One Core. One unified intelligence.**
 
-Shiva AI is the principal AI assistant inside the Infinity World ecosystem. The project unifies the earlier Sagar AI, Maya AI and Shiva AI discussions into one product identity; these are not separate assistants.
+SHIVA AI is the single principal assistant product inside the Infinity World ecosystem. The first-release target is the complete SHIVA product, built in verified vertical slices, with **hybrid local + user-approved free cloud APIs**.
 
-The long-term goal is a capable, permissioned, Jarvis-like personal agent: conversation, reasoning, memory, research, coding, tools, browser and desktop automation, multimodal interaction, and verified task execution.
+## Product scope
 
-## Current implementation: Core 0.1
+The unified product is intended to include chat, voice, projects/files, coding and debugging, browser automation, permissioned Windows desktop control, memory, skills, MCP connectors, model/API management, multi-agent workflows and evidence-based task verification.
 
-This repository now starts with a small, testable Python service:
+This repository is currently an early Core 0.1 foundation, not a finished assistant. A feature is not considered shipped until its backend exists and its acceptance tests pass.
 
-- FastAPI application and health endpoint.
-- Gemini API provider adapter, configured only through environment variables.
+## Locked architecture and plan
+
+- [Final system architecture](docs/ARCHITECTURE.md)
+- [Implementation plan and release gates](docs/IMPLEMENTATION_PLAN.md)
+- [Security and permission model](docs/SECURITY_MODEL.md)
+- [Milestone roadmap](docs/ROADMAP.md)
+
+## Current Core 0.1 foundation
+
+- FastAPI service and health endpoint.
+- Optional Gemini provider adapter configured server-side.
 - SQLite conversation memory.
-- Agent runtime that loads recent context and calls the provider.
-- Explicit tool registry with a deliberately small safe tool set.
-- Action-risk gate that marks consequential actions as approval-required.
-- Automated tests for memory, tools and approval classification.
+- Basic conversation runtime.
+- Small explicit capability registry.
+- Conservative approval classifier.
+- Initial unit tests.
 
-This is a foundation, not a claim that the complete Jarvis assistant is finished. Desktop control, voice, vision, multi-agent orchestration, API discovery, MCP integrations and the UI are later milestones.
+Desktop control, voice, vision, coding-agent execution, MCP, model routing, multi-agent orchestration and the full UI are not yet implemented or verified.
 
-## Architecture
+## Hybrid and free-only policy
 
-```text
-Infinity World
-└── SHIVA AI
-    ├── Core API (FastAPI)
-    ├── Agent Runtime
-    ├── Provider Interface
-    │   └── Gemini adapter (optional API key)
-    ├── Memory (SQLite for local development)
-    ├── Capability Registry
-    ├── Action Safety / Approval Gate
-    └── Future modules
-        ├── MCP and integrations
-        ├── Browser and desktop companion
-        ├── Voice and multimodal I/O
-        ├── Multi-agent orchestration
-        └── API Intelligence / Infinity Loop
-```
+- Local app owns files, permissions, approvals and task state.
+- Cloud inference is opt-in and uses a provider key configured locally.
+- No paid plan is mandatory.
+- Paid routes and billing must remain disabled unless the user explicitly enables them.
+- If a free quota is unavailable or exhausted, SHIVA must pause and explain; it must not silently switch to a paid route.
+- Free API tiers depend on provider terms, eligibility and quota and are not guaranteed to remain free.
 
-## Requirements
+## Run the current backend locally
 
-- Python 3.11+
-- Windows, macOS or Linux
-- No local GPU is required for the cloud-provider path.
-
-## Run locally
+Requirements: Python 3.11+.
 
 PowerShell:
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 python -m pip install -e ".[dev]"
 Copy-Item .env.example .env
 uvicorn shiva_ai.api:app --host 127.0.0.1 --port 8765 --reload
 ```
 
-Then open `http://127.0.0.1:8765/docs`.
+Open `http://127.0.0.1:8765/docs`.
 
-Add a Gemini API key to `.env` only when ready to test live model calls:
+To test live model calls, add your own Gemini API key to the local `.env` file. Never paste a key into chat or commit it to GitHub.
 
-```env
-GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-2.5-flash
-```
+## Development rules
 
-The key is read server-side and must never be committed. No billing, paid plan or automatic upgrade is enabled by this project.
-
-## API
-
-- `GET /health` — service and provider configuration status (never returns the key).
-- `GET /v1/tools` — registered capabilities.
-- `POST /v1/chat` — conversation turn.
-- `GET /v1/memory/{conversation_id}` — recent conversation history.
-- `POST /v1/approvals/check` — classify an action before execution.
-
-Example chat request:
-
-```json
-{
-  "conversation_id": "local-demo",
-  "message": "Hello Shiva"
-}
-```
-
-## Safety boundary
-
-The first milestone does not expose arbitrary shell execution, unrestricted file access, email sending, purchases or other consequential actions. The approval gate is a classification primitive, not a complete authorization system. Real computer-control tools must be separately sandboxed, permissioned, logged and verified before they are enabled.
-
-## Development principles
-
-1. No fake feature status: a capability is complete only after implementation and verification.
-2. No secret keys in source control, logs or client-side code.
-3. No paid API or billing activation without the user's explicit approval.
-4. Prefer cloud inference on low-memory devices; keep the local companion lightweight.
-5. Preserve provider interchangeability rather than coupling the core to one model vendor.
-6. Add tests with each meaningful capability.
-
-See [docs/ROADMAP.md](docs/ROADMAP.md) for milestone sequencing.
+1. No fake feature status or invented test results.
+2. No API secrets in source control, logs, screenshots or client-side code.
+3. No paid API call or billing activation without explicit user approval.
+4. Keep the local client lightweight for an 8 GB RAM laptop.
+5. Keep model providers and execution engines replaceable behind SHIVA-owned interfaces.
+6. Require permission, audit logs and evidence for computer actions.
+7. A roadmap checkbox is complete only after implementation and verification.
