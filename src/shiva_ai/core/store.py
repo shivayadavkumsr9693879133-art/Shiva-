@@ -1,9 +1,11 @@
-"""SQLite persistence for tasks. Each operation owns its connection."""
+"""SQLite persistence for tasks with explicitly closed connections."""
 
+from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
+from typing import Iterator
 from uuid import uuid4
-from datetime import datetime, timezone
 
 from shiva_ai.core.models import Task, TaskStatus
 
@@ -31,8 +33,17 @@ class TaskStore:
         connection.row_factory = sqlite3.Row
         return connection
 
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        connection = self._connect()
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
+
     def initialize(self) -> None:
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS tasks (
@@ -61,7 +72,7 @@ class TaskStore:
             raise ValueError("Task goal cannot be empty.")
         task_id = str(uuid4())
         now = _now()
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute(
                 "INSERT INTO tasks (id, goal, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
                 (task_id, normalized, TaskStatus.QUEUED.value, now, now),
@@ -72,7 +83,7 @@ class TaskStore:
         return self._to_task(row)
 
     def get(self, task_id: str) -> Task:
-        with self._connect() as connection:
+        with self._connection() as connection:
             row = connection.execute(
                 "SELECT * FROM tasks WHERE id = ?", (task_id,)
             ).fetchone()
@@ -82,7 +93,7 @@ class TaskStore:
 
     def list(self, limit: int = 50) -> list[Task]:
         safe_limit = max(1, min(limit, 100))
-        with self._connect() as connection:
+        with self._connection() as connection:
             rows = connection.execute(
                 "SELECT * FROM tasks ORDER BY created_at DESC LIMIT ?",
                 (safe_limit,),
@@ -98,7 +109,7 @@ class TaskStore:
                 f"Cannot cancel a task in state '{task.status.value}'."
             )
         now = _now()
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute(
                 "UPDATE tasks SET status = ?, updated_at = ? WHERE id = ? AND status = ?",
                 (

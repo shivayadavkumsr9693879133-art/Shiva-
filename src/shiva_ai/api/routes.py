@@ -39,7 +39,7 @@ def build_router(core: ShivaCore) -> APIRouter:
             "product": "Shiva AI",
             "ecosystem": "Infinity World",
             "capabilities": [
-                {"id": "health_check", "status": "tested-in-code", "note": "HTTP health endpoint"},
+                {"id": "health_check", "status": "implemented", "note": "HTTP health endpoint"},
                 {"id": "task_intake", "status": "implemented", "note": "Goals are persisted as queued tasks"},
                 {"id": "task_execution", "status": "planned", "note": "Execution worker is not implemented yet"},
                 {"id": "model_provider", "status": "planned", "note": "No external model is connected in this milestone"},

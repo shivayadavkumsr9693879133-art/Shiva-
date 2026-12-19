@@ -8,7 +8,7 @@ The long-term goal is an advanced Jarvis-like personal assistant that can unders
 
 ## Current milestone
 
-**M0 foundation + first Siva Core task-intake slice.** This is a real starter backend, not a claim that the complete assistant is finished.
+**M0 foundation + first Shiva Core task-intake slice.** This is a real starter backend, not a claim that the complete assistant is finished.
 
 Implemented in this first slice:
 - FastAPI application and health endpoint.
@@ -35,7 +35,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
 Copy-Item .env.example .env
-uvicorn shiva_ai.main:app --reload
+uvicorn shiva_ai.main:app --reload --env-file .env
 ```
 
 Open http://127.0.0.1:8000/health and http://127.0.0.1:8000/docs.
